@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正五角形マスター | 大学受験対応</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax for beautiful math formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; }
+        .math-box { overflow-x: auto; padding-bottom: 0.5rem; }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wider">⬠ 正五角形マスター</h1>
+            <p class="text-indigo-200 text-sm hidden md:block">大学受験のための図形・三角比・複素数網羅アプリ</p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Interactive Visualizer & Calculator -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Interactive Canvas -->
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 overflow-hidden">
+                <h2 class="text-lg font-semibold border-b-2 border-indigo-100 pb-2 mb-4 text-indigo-700">図形シミュレーター</h2>
+                <div class="flex justify-center mb-4 relative" id="canvas-container">
+                    <canvas id="pentagonCanvas" width="300" height="300" class="max-w-full bg-slate-50 rounded-lg cursor-pointer hover:shadow-md transition-shadow"></canvas>
+                    <div id="canvas-tooltip" class="absolute bg-slate-800 text-white text-sm px-4 py-2 rounded-lg shadow-xl pointer-events-none opacity-0 transition-opacity duration-200 z-10 whitespace-nowrap flex items-center justify-center" style="left: 0; top: 0; transform: translate(-50%, -100%); margin-top: -12px;">
+                        <!-- Tooltip content -->
+                    </div>
+                </div>
+                <p class="text-xs text-center text-indigo-500 mb-4 font-medium animate-pulse">💡 図形の頂点、辺、対角線、中心をクリックしてみてね！</p>
+                <div class="flex items-center gap-4 bg-indigo-50 p-4 rounded-lg">
+                    <label for="sideInput" class="font-medium whitespace-nowrap text-indigo-900">辺の長さ $a$ =</label>
+                    <input type="number" id="sideInput" value="2" min="1" step="1" class="w-full px-3 py-2 border border-indigo-200 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-right font-mono text-lg">
+                </div>
+            </section>
+
+            <!-- Real-time Calculator -->
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                <h2 class="text-lg font-semibold border-b-2 border-indigo-100 pb-2 mb-4 text-indigo-700">リアルタイム計算結果</h2>
+                <div class="space-y-4 text-sm md:text-base">
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                        <span class="font-medium">対角線 $d$</span>
+                        <span id="calc-d" class="font-mono text-indigo-600 font-semibold text-lg overflow-x-auto whitespace-nowrap pl-4"></span>
+                    </div>
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                        <span class="font-medium">外接円の半径 $R$</span>
+                        <span id="calc-R" class="font-mono text-indigo-600 font-semibold text-lg overflow-x-auto whitespace-nowrap pl-4"></span>
+                    </div>
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                        <span class="font-medium">内接円の半径 $r$</span>
+                        <span id="calc-r" class="font-mono text-indigo-600 font-semibold text-lg overflow-x-auto whitespace-nowrap pl-4"></span>
+                    </div>
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                        <span class="font-medium">面積 $S$</span>
+                        <span id="calc-S" class="font-mono text-indigo-600 font-semibold text-lg overflow-x-auto whitespace-nowrap pl-4"></span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-3 text-right">※分数とルートを用いた厳密な値で表示</p>
+            </section>
+        </div>
+
+        <!-- Right Column: Formulas & Exam Theory -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Basic Properties & Formulas -->
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-xl font-bold border-l-4 border-indigo-500 pl-3 mb-5">1. 基本公式（辺の長さを $a$ とする）</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Diagonal -->
+                    <div class="bg-slate-50 p-4 rounded-lg math-box">
+                        <h3 class="font-bold text-slate-700 mb-2">対角線の長さ $d$</h3>
+                        <p>$$ d = \frac{1+\sqrt{5}}{2} a $$</p>
+                        <p class="text-sm text-slate-500 mt-2">※ 辺と対角線の比 $1 : \frac{1+\sqrt{5}}{2}$ は<strong>黄金比</strong>と呼ばれます。</p>
+                    </div>
+
+                    <!-- Area -->
+                    <div class="bg-slate-50 p-4 rounded-lg math-box">
+                        <h3 class="font-bold text-slate-700 mb-2">面積 $S$</h3>
+                        <p>$$ S = \frac{\sqrt{25+10\sqrt{5}}}{4} a^2 $$</p>
+                    </div>
+
+                    <!-- Circumradius -->
+                    <div class="bg-slate-50 p-4 rounded-lg math-box">
+                        <h3 class="font-bold text-slate-700 mb-2">外接円の半径 $R$</h3>
+                        <p>$$ R = \frac{\sqrt{50+10\sqrt{5}}}{10} a $$</p>
+                    </div>
+
+                    <!-- Inradius -->
+                    <div class="bg-slate-50 p-4 rounded-lg math-box">
+                        <h3 class="font-bold text-slate-700 mb-2">内接円の半径 $r$</h3>
+                        <p>$$ r = \frac{\sqrt{25+10\sqrt{5}}}{10} a $$</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Trigonometry -->
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-xl font-bold border-l-4 border-emerald-500 pl-3 mb-5">2. 頻出の三角比（$18^\circ, 36^\circ, 72^\circ$）</h2>
+                <p class="mb-4 text-sm text-slate-600">正五角形に絡む問題では、以下の三角比の導出や暗記が大きな武器になります。</p>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-50 text-emerald-800">
+                                <th class="border p-2">角度 $\theta$</th>
+                                <th class="border p-2">$\sin\theta$</th>
+                                <th class="border p-2">$\cos\theta$</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="border p-3 font-semibold bg-slate-50">$18^\circ = \frac{\pi}{10}$</td>
+                                <td class="border p-3">$$ \frac{\sqrt{5}-1}{4} $$</td>
+                                <td class="border p-3">$$ \frac{\sqrt{10+2\sqrt{5}}}{4} $$</td>
+                            </tr>
+                            <tr>
+                                <td class="border p-3 font-semibold bg-slate-50">$36^\circ = \frac{\pi}{5}$</td>
+                                <td class="border p-3">$$ \frac{\sqrt{10-2\sqrt{5}}}{4} $$</td>
+                                <td class="border p-3 text-red-600 font-bold">$$ \frac{\sqrt{5}+1}{4} $$</td>
+                            </tr>
+                            <tr>
+                                <td class="border p-3 font-semibold bg-slate-50">$72^\circ = \frac{2\pi}{5}$</td>
+                                <td class="border p-3">$$ \frac{\sqrt{10+2\sqrt{5}}}{4} $$</td>
+                                <td class="border p-3">$$ \frac{\sqrt{5}-1}{4} $$</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <details class="mt-4 bg-emerald-50 rounded-lg border border-emerald-200 shadow-sm">
+                    <summary class="cursor-pointer font-bold text-emerald-800 p-3 hover:bg-emerald-100 transition-colors rounded-lg flex items-center gap-2">
+                        <span>💡 覚え方のコツと導出プロセス（クリックで展開）</span>
+                    </summary>
+                    <div class="p-4 border-t border-emerald-200 text-sm text-slate-700 space-y-5">
+                        <p class="font-medium text-emerald-900 border-b border-emerald-200 pb-2">
+                            $\cos36^\circ = \frac{\sqrt{5}+1}{4}$ （黄金比の半分）だけ暗記しておけば、以下の手順ですべて導出可能です。
+                        </p>
+                        
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-emerald-700">① $\sin36^\circ$ の導出（相互関係）</h4>
+                            <div class="math-box">
+                                $$ \sin^2 36^\circ = 1 - \cos^2 36^\circ = 1 - \left(\frac{\sqrt{5}+1}{4}\right)^2 = 1 - \frac{6+2\sqrt{5}}{16} = \frac{10-2\sqrt{5}}{16} $$
+                            </div>
+                            <p class="text-right text-xs">$\sin36^\circ > 0$ より、$\sin36^\circ = \frac{\sqrt{10-2\sqrt{5}}}{4}$</p>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-emerald-700">② $\cos72^\circ$ の導出（倍角の公式）</h4>
+                            <div class="math-box">
+                                $$ \cos 72^\circ = 2\cos^2 36^\circ - 1 = 2\left(\frac{6+2\sqrt{5}}{16}\right) - 1 = \frac{3+\sqrt{5}}{4} - 1 = \frac{\sqrt{5}-1}{4} $$
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-emerald-700">③ $\sin72^\circ$ の導出（相互関係）</h4>
+                            <div class="math-box">
+                                $$ \sin^2 72^\circ = 1 - \cos^2 72^\circ = 1 - \left(\frac{\sqrt{5}-1}{4}\right)^2 = 1 - \frac{6-2\sqrt{5}}{16} = \frac{10+2\sqrt{5}}{16} $$
+                            </div>
+                            <p class="text-right text-xs">$\sin72^\circ > 0$ より、$\sin72^\circ = \frac{\sqrt{10+2\sqrt{5}}}{4}$</p>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-emerald-700">④ $18^\circ$ の導出（余角の公式）</h4>
+                            <p class="mt-1">直角三角形の性質より、$90^\circ - \theta$ の関係を使います。</p>
+                            <div class="math-box">
+                                $$ \sin 18^\circ = \cos(90^\circ - 18^\circ) = \cos 72^\circ = \frac{\sqrt{5}-1}{4} $$
+                            </div>
+                            <div class="math-box">
+                                $$ \cos 18^\circ = \sin(90^\circ - 18^\circ) = \sin 72^\circ = \frac{\sqrt{10+2\sqrt{5}}}{4} $$
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+            </section>
+
+            <!-- Exam Techniques -->
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-xl font-bold border-l-4 border-rose-500 pl-3 mb-5">3. 大学受験 頻出アプローチ</h2>
+                
+                <div class="space-y-6">
+                    <!-- Approach 1 -->
+                    <div>
+                        <h3 class="font-bold text-lg text-rose-700 flex items-center gap-2">
+                            <span class="bg-rose-100 text-rose-800 px-2 py-1 rounded text-sm">解法1</span> 図形の相似（黄金比の導出）
+                        </h3>
+                        <p class="text-sm mt-2 mb-2 leading-relaxed text-slate-700">
+                            対角線を引くと、「$36^\circ-72^\circ-72^\circ$」の二等辺三角形と「$108^\circ-36^\circ-36^\circ$」の二等辺三角形が無数に現れます。
+                            一辺の長さを $1$、対角線を $x$ とおき、相似を利用すると以下の二次方程式が得られます。
+                        </p>
+                        <div class="bg-slate-50 p-3 rounded math-box text-center">
+                            $$ x : 1 = 1 : (x - 1) \implies x^2 - x - 1 = 0 \implies x = \frac{1+\sqrt{5}}{2} $$
+                        </div>
+                    </div>
+
+                    <!-- Approach 2 -->
+                    <hr class="border-slate-100">
+                    <div>
+                        <h3 class="font-bold text-lg text-rose-700 flex items-center gap-2">
+                            <span class="bg-rose-100 text-rose-800 px-2 py-1 rounded text-sm">解法2</span> 複素数平面 ($z^5 = 1$)
+                        </h3>
+                        <p class="text-sm mt-2 mb-2 leading-relaxed text-slate-700">
+                            正五角形の頂点は、複素数平面上の単位円において方程式 $z^5 - 1 = 0$ の解（1の5乗根）として表されます。
+                        </p>
+                        <div class="bg-slate-50 p-3 rounded math-box">
+                            $$ z^5 - 1 = (z-1)(z^4 + z^3 + z^2 + z + 1) = 0 $$
+                            <p class="text-sm mt-2 text-center text-slate-600">$z \neq 1$ より、常に <strong>$z^4 + z^3 + z^2 + z + 1 = 0$</strong> が成立します。</p>
+                            <p class="text-sm mt-2 text-center text-slate-600">ここから $z^2$ で割って $t = z + \frac{1}{z} = 2\cos72^\circ$ とおく相反方程式の解法が超頻出です。</p>
+                        </div>
+                    </div>
+
+                    <!-- Approach 3 -->
+                    <hr class="border-slate-100">
+                    <div>
+                        <h3 class="font-bold text-lg text-rose-700 flex items-center gap-2">
+                            <span class="bg-rose-100 text-rose-800 px-2 py-1 rounded text-sm">解法3</span> トレミーの定理（円に内接する四角形）
+                        </h3>
+                        <p class="text-sm mt-2 mb-2 leading-relaxed text-slate-700">
+                            正五角形は円に内接します。任意の4頂点を選んでできる四角形に対して「トレミーの定理 (対角線の積 = 向かい合う辺の積の和)」を適用すると、一瞬で方程式が立ちます。
+                        </p>
+                        <div class="bg-slate-50 p-3 rounded math-box text-center">
+                            辺 $a$、対角線 $d$ とすると $$ d \cdot d = a \cdot d + a \cdot a \implies d^2 - ad - a^2 = 0 $$
+                        </div>
+                    </div>
+                    
+                    <!-- Approach 4 -->
+                    <hr class="border-slate-100">
+                    <div>
+                        <h3 class="font-bold text-lg text-rose-700 flex items-center gap-2">
+                            <span class="bg-rose-100 text-rose-800 px-2 py-1 rounded text-sm">知識</span> ベクトルの和
+                        </h3>
+                        <p class="text-sm mt-2 leading-relaxed text-slate-700">
+                            正五角形の中心を $O$、各頂点を $A, B, C, D, E$ とすると、対称性から必ず以下のベクトル方程式が成り立ちます。<br>
+                            $$ \vec{OA} + \vec{OB} + \vec{OC} + \vec{OD} + \vec{OE} = \vec{0} $$
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center mt-8">
+        <p class="text-sm">頑張れ受験生！数学は美しい。</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Constants
+        const PHI = (1 + Math.sqrt(5)) / 2; // Golden Ratio
+
+        // Elements
+        const sideInput = document.getElementById('sideInput');
+        const calcD = document.getElementById('calc-d');
+        const calcR = document.getElementById('calc-R');
+        const calc_r = document.getElementById('calc-r');
+        const calcS = document.getElementById('calc-S');
+        const canvas = document.getElementById('pentagonCanvas');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('canvas-tooltip');
+
+        // Data for interaction
+        let pentagonData = {
+            vertices: [],
+            edges: [],
+            diagonals: [],
+            center: {x: 0, y: 0}
+        };
+        let currentA = 2;
+
+        // Math utilities for exact fractions
+        const gcd = (x, y) => y === 0 ? x : gcd(y, x % y);
+
+        function formatD(a) {
+            let g = gcd(a, 2);
+            let n = a / g;
+            let d = 2 / g;
+            let nStr = n === 1 ? '(1+\\sqrt{5})' : `${n}(1+\\sqrt{5})`;
+            if (n === 1 && d === 1) return `1+\\sqrt{5}`; 
+            return d === 1 ? nStr : `\\frac{${nStr}}{${d}}`;
+        }
+        
+        function formatR(a) {
+            let g = gcd(a, 10);
+            let n = a / g;
+            let d = 10 / g;
+            let nStr = n === 1 ? '\\sqrt{50+10\\sqrt{5}}' : `${n}\\sqrt{50+10\\sqrt{5}}`;
+            return d === 1 ? nStr : `\\frac{${nStr}}{${d}}`;
+        }
+        
+        function format_r(a) {
+            let g = gcd(a, 10);
+            let n = a / g;
+            let d = 10 / g;
+            let nStr = n === 1 ? '\\sqrt{25+10\\sqrt{5}}' : `${n}\\sqrt{25+10\\sqrt{5}}`;
+            return d === 1 ? nStr : `\\frac{${nStr}}{${d}}`;
+        }
+        
+        function formatS(a) {
+            let a2 = a * a;
+            let g = gcd(a2, 4);
+            let n = a2 / g;
+            let d = 4 / g;
+            let nStr = n === 1 ? '\\sqrt{25+10\\sqrt{5}}' : `${n}\\sqrt{25+10\\sqrt{5}}`;
+            return d === 1 ? nStr : `\\frac{${nStr}}{${d}}`;
+        }
+
+        // Calculate distance from point to line segment
+        function pointToSegmentDistance(x, y, x1, y1, x2, y2) {
+            const A = x - x1;
+            const B = y - y1;
+            const C = x2 - x1;
+            const D = y2 - y1;
+            const dot = A * C + B * D;
+            const len_sq = C * C + D * D;
+            let param = -1;
+            if (len_sq !== 0) param = dot / len_sq;
+            let xx, yy;
+            if (param < 0) { xx = x1; yy = y1; }
+            else if (param > 1) { xx = x2; yy = y2; }
+            else { xx = x1 + param * C; yy = y1 + param * D; }
+            const dx = x - xx;
+            const dy = y - yy;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        // Calculate and Update UI
+        async function updateCalculations() {
+            let a = parseInt(sideInput.value);
+            if (isNaN(a) || a <= 0) {
+                calcD.innerText = "-"; calcR.innerText = "-"; calc_r.innerText = "-"; calcS.innerText = "-";
+                drawPentagon(0);
+                return;
+            }
+            
+            currentA = a;
+
+            // Update exact math formulas
+            calcD.innerHTML = `\\( ${formatD(a)} \\)`;
+            calcR.innerHTML = `\\( ${formatR(a)} \\)`;
+            calc_r.innerHTML = `\\( ${format_r(a)} \\)`;
+            calcS.innerHTML = `\\( ${formatS(a)} \\)`;
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                await MathJax.typesetPromise([calcD, calcR, calc_r, calcS]);
+            }
+
+            drawPentagon(a);
+        }
+
+        // Draw Pentagon on Canvas
+        function drawPentagon(a) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (a <= 0) return;
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2 + 10; // slightly shifted down for visual balance
+            const drawRadius = 120; // Fixed visual radius to fit canvas
+
+            pentagonData.center = {x: cx, y: cy};
+
+            // Coordinates for vertices (Pointy top)
+            const vertices = [];
+            for (let i = 0; i < 5; i++) {
+                // start at -90 degrees (top), advance by 72 degrees
+                const angle = (i * 72 - 90) * Math.PI / 180;
+                vertices.push({
+                    x: cx + drawRadius * Math.cos(angle),
+                    y: cy + drawRadius * Math.sin(angle)
+                });
+            }
+            
+            pentagonData.vertices = vertices;
+            pentagonData.edges = [];
+            pentagonData.diagonals = [];
+
+            // Draw diagonals (Star)
+            ctx.beginPath();
+            ctx.strokeStyle = '#c7d2fe'; // indigo-200
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 5; i++) {
+                for(let j = i + 1; j < 5; j++) {
+                    const line = { p1: vertices[i], p2: vertices[j] };
+                    if (j === i + 1 || (i === 0 && j === 4)) {
+                        pentagonData.edges.push(line);
+                    } else {
+                        pentagonData.diagonals.push(line);
+                        ctx.moveTo(vertices[i].x, vertices[i].y);
+                        ctx.lineTo(vertices[j].x, vertices[j].y);
+                    }
+                }
+            }
+            ctx.stroke();
+
+            // Draw outer pentagon
+            ctx.beginPath();
+            ctx.strokeStyle = '#4f46e5'; // indigo-600
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            ctx.moveTo(vertices[0].x, vertices[0].y);
+            for (let i = 1; i < 5; i++) {
+                ctx.lineTo(vertices[i].x, vertices[i].y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(79, 70, 229, 0.05)'; // slight indigo fill
+            ctx.fill();
+            ctx.stroke();
+
+            // Draw vertices and labels
+            const labels = ['A', 'B', 'C', 'D', 'E'];
+            ctx.font = 'bold 16px Arial';
+            ctx.fillStyle = '#1e1b4b'; // indigo-950
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            vertices.forEach((v, i) => {
+                // Draw point
+                ctx.beginPath();
+                ctx.arc(v.x, v.y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#4f46e5';
+                ctx.fill();
+
+                // Draw text slightly offset from center
+                const offset = 20;
+                const angle = (i * 72 - 90) * Math.PI / 180;
+                ctx.fillStyle = '#1e1b4b';
+                ctx.fillText(labels[i], v.x + offset * Math.cos(angle), v.y + offset * Math.sin(angle));
+            });
+        }
+
+        // Interaction Logic (Click to show info)
+        let tooltipTimeout;
+        canvas.addEventListener('click', async function(e) {
+            if (currentA <= 0) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+
+            let hit = null;
+            let minDist = Infinity;
+
+            // 1. Center check
+            const distCenter = Math.sqrt((x - pentagonData.center.x)**2 + (y - pentagonData.center.y)**2);
+            if (distCenter < 30) {
+                hit = { type: 'center', text: '中心角: \\( 72^\\circ \\)' };
+                minDist = distCenter;
+            }
+
+            // 2. Vertices check
+            if (!hit) {
+                for (let i = 0; i < pentagonData.vertices.length; i++) {
+                    const v = pentagonData.vertices[i];
+                    const d = Math.sqrt((x - v.x)**2 + (y - v.y)**2);
+                    if (d < 25 && d < minDist) {
+                        hit = { type: 'vertex', text: '内角: \\( 108^\\circ \\)' };
+                        minDist = d;
+                    }
+                }
+            }
+
+            // 3. Edges check
+            if (!hit) {
+                for (let i = 0; i < pentagonData.edges.length; i++) {
+                    const edge = pentagonData.edges[i];
+                    const d = pointToSegmentDistance(x, y, edge.p1.x, edge.p1.y, edge.p2.x, edge.p2.y);
+                    if (d < 15 && d < minDist) {
+                        hit = { type: 'edge', text: `辺の長さ: \\( ${currentA} \\)` };
+                        minDist = d;
+                    }
+                }
+            }
+
+            // 4. Diagonals check
+            if (!hit) {
+                for (let i = 0; i < pentagonData.diagonals.length; i++) {
+                    const diag = pentagonData.diagonals[i];
+                    const d = pointToSegmentDistance(x, y, diag.p1.x, diag.p1.y, diag.p2.x, diag.p2.y);
+                    if (d < 15 && d < minDist) {
+                        hit = { type: 'diagonal', text: `対角線: \\( ${formatD(currentA)} \\)` };
+                        minDist = d;
+                    }
+                }
+            }
+
+            if (hit) {
+                clearTimeout(tooltipTimeout);
+                tooltip.innerHTML = hit.text;
+                // Position relative to canvas container
+                tooltip.style.left = (e.clientX - rect.left) + 'px';
+                tooltip.style.top = (e.clientY - rect.top) + 'px';
+                tooltip.style.opacity = '1';
+                
+                // Re-render math inside tooltip
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    await MathJax.typesetPromise([tooltip]);
+                }
+
+                // Hide after 3 seconds
+                tooltipTimeout = setTimeout(() => {
+                    tooltip.style.opacity = '0';
+                }, 3000);
+            } else {
+                tooltip.style.opacity = '0';
+            }
+        });
+
+        // Event Listeners
+        sideInput.addEventListener('input', updateCalculations);
+
+        // Initial execution
+        updateCalculations();
+    </script>
+</body>
+</html>
